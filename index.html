@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salom!</title>
+  <style>
+    :root { --bg: #f6f4ef; --fg: #1d2a35; --muted: #5d6b78; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #151b21; --fg: #eef1f4; --muted: #9aa8b5; }
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg); color: var(--fg);
+      font-family: Georgia, "Times New Roman", serif;
+      text-align: center; padding: 24px;
+    }
+    h1 { font-size: clamp(3rem, 14vw, 7rem); margin: 0; font-weight: 400; letter-spacing: -0.02em; }
+    p { margin: 12px 0 0; color: var(--muted); font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Salom!</h1>
+    <p id="time"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script>
+    // 1) Supabase → Project Settings → API dan oling:
+    const SUPABASE_URL = "https://cbafitojzuddvgiwjayw.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_c9TGMzRE8IIGOFwTk5WIow_sdfHzqyv"; // anon (public) kalit, service_role EMAS
+
+    document.getElementById("time").textContent =
+      new Date().toLocaleString("uz-UZ");
+
+    // Kirish vaqti bazaga yoziladi (created_at avtomatik qo'yiladi)
+    try {
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      sb.from("visits").insert({ page: location.pathname }).then(({ error }) => {
+        if (error) console.error("Kirish yozilmadi:", error.message);
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  </script>
+</body>
+</html>
